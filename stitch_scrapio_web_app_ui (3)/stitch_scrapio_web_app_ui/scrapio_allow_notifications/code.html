@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scrapio — Allow Notifications</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'promo-indigo': '#2631F5',
+        'on-promo-indigo': '#FFFFFF',
+        'bulk-navy': '#00478F',
+        'on-bulk-navy': '#FFFFFF',
+        'gold-coin': '#F5B800',
+        'badge-amber': '#D97706',
+        'mint-tint': '#D4F7C5',
+        'on-mint-tint': '#0F6301',
+        'light-primary': '#0F6301',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2E7D1E',
+        'light-on-primary-container': '#CAFFB6',
+        'light-secondary': '#3B5CA2',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#92B2FE',
+        'light-on-secondary-container': '#1D4387',
+        'light-tertiary': '#952B64',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#B4447D',
+        'light-on-tertiary-container': '#FFECF1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6FBEE',
+        'light-on-background': '#181D16',
+        'light-surface': '#F6FBEE',
+        'light-surface-dim': '#D7DCD0',
+        'light-surface-bright': '#F6FBEE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5E9',
+        'light-surface-container': '#EBF0E3',
+        'light-surface-container-high': '#E5EADE',
+        'light-surface-container-highest': '#DFE4D8',
+        'light-on-surface': '#181D16',
+        'light-surface-variant': '#DCE6D3',
+        'light-on-surface-variant': '#40493B',
+        'light-outline': '#707A6A',
+        'light-outline-variant': '#C0CAB7',
+        'light-inverse-surface': '#2D322A',
+        'light-inverse-on-surface': '#EEF2E6',
+        'light-inverse-primary': '#87DA70',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#87DA70',
+        'dark-on-primary': '#053900',
+        'dark-primary-container': '#2E7D1E',
+        'dark-on-primary-container': '#CAFFB6',
+        'dark-secondary': '#AFC6FF',
+        'dark-on-secondary': '#002D6D',
+        'dark-secondary-container': '#22478B',
+        'dark-on-secondary-container': '#99B7FF',
+        'dark-tertiary': '#FFAFD0',
+        'dark-on-tertiary': '#63003D',
+        'dark-tertiary-container': '#B4447D',
+        'dark-on-tertiary-container': '#FFECF1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#10150E',
+        'dark-on-background': '#DFE4D8',
+        'dark-surface': '#10150E',
+        'dark-surface-dim': '#10150E',
+        'dark-surface-bright': '#363B32',
+        'dark-surface-container-lowest': '#0B0F09',
+        'dark-surface-container-low': '#181D16',
+        'dark-surface-container': '#1C2119',
+        'dark-surface-container-high': '#262B23',
+        'dark-surface-container-highest': '#31362E',
+        'dark-on-surface': '#DFE4D8',
+        'dark-surface-variant': '#40493B',
+        'dark-on-surface-variant': '#C0CAB7',
+        'dark-outline': '#8A9483',
+        'dark-outline-variant': '#40493B',
+        'dark-inverse-surface': '#DFE4D8',
+        'dark-inverse-on-surface': '#2D322A',
+        'dark-inverse-primary': '#1C6D0D',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Rubik"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Rubik:wght@400;500;600&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Full-Bleed Rounded-Bottom Notification Hero -->
+    <div class="relative w-full h-80 bg-light-primary rounded-b-xl overflow-hidden shadow-md shrink-0 flex flex-col justify-between">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjVj-xAnpugyptKXmqiT0UoY1MbhgMK5W1yD6WdrNxNmeVu9wkU5QnA1-oda1UKA8swSlnrR7j4RppYUHw8w1BXaF79aOFl6nRNurSmsZyLCM9xMQgPiGbRnwdmSQ2pCdMedtpnpMfJ3rVwyK5y6c8Uqm40Ru8YFgJKqjggr1uYzLgI79eufShi11YQ4AbJU48cGvwy2TKNP5AjvlSa1tMPKdAtRvzAgE3DZYJttKD30e6LMRexqRSuyBDnLhgdLOQBw" alt="Scrapio 3D notification bell with eco badges" class="absolute inset-0 w-full h-full object-cover object-center">
+      <div class="absolute inset-0 bg-gradient-to-b from-light-primary/45 via-transparent to-light-primary/95"></div>
+
+      <!-- Floating Top Bar -->
+      <div class="relative z-10 pt-gutter-lg px-page-margin flex items-center justify-between">
+        <a href="../auth/OtpVerification.html" aria-label="Back" class="w-9 h-9 rounded-full bg-light-surface-container-lowest/95 border border-light-outline-variant flex items-center justify-center text-light-on-surface shadow-sm">
+          <span class="material-symbols-outlined text-title-md">arrow_back_ios_new</span>
+        </a>
+        <span class="bg-light-surface-container-lowest/95 px-gutter-md py-gutter-xs rounded-full font-label text-label-sm text-light-on-surface border border-light-outline-variant shadow-sm">
+          After Login • Step 1 of 2
+        </span>
+      </div>
+
+      <!-- Bottom Hero Preview Strip -->
+      <div class="relative z-10 px-page-margin pb-gutter-lg flex flex-col gap-gutter-xs">
+        <div class="bg-light-surface-container-lowest/95 border border-light-outline-variant rounded-lg px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm shadow-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded-full bg-mint-tint text-on-mint-tint flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">notifications_active</span>
+            </span>
+            <div>
+              <p class="font-title text-label-md text-light-on-surface leading-tight">Pickup Van 10 mins away</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Live ETA &amp; instant UPI alerts</p>
+            </div>
+          </div>
+          <span class="px-gutter-sm py-0.5 rounded-full bg-mint-tint text-on-mint-tint font-label text-label-sm shrink-0">Now</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle Copy & Alert Highlights -->
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-gutter-md flex flex-col gap-gutter-lg justify-center">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="inline-flex self-start items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-mint-tint text-on-mint-tint font-label text-label-sm">
+          <span class="material-symbols-outlined text-body-sm" style="font-variation-settings: &#39;FILL&#39; 1;">notifications_active</span>
+          STAY UPDATED
+        </span>
+        <h1 class="font-headline text-display-lg-mobile text-light-on-surface text-balance">Never miss your pickup van</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+          Get real-time arrival alerts, instant UPI payout receipts, and weekly scrap rate surges.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-md flex items-center gap-gutter-md">
+          <span class="w-10 h-10 rounded-full bg-mint-tint text-on-mint-tint flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md">local_shipping</span>
+          </span>
+          <div>
+            <h2 class="font-title text-title-md text-light-on-surface">Live Van Arrival Alerts</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Know 10 mins before your partner arrives</p>
+          </div>
+        </div>
+
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-gutter-md flex items-center gap-gutter-md">
+          <span class="w-10 h-10 rounded-full bg-mint-tint text-on-mint-tint flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">trending_up</span>
+          </span>
+          <div>
+            <h2 class="font-title text-title-md text-light-on-surface">Rate Surge Notifications</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Instant alerts when copper or paper rates rise</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Grounded Bottom Action Card -->
+    <footer class="bg-light-surface-container-lowest border-t border-light-outline-variant rounded-t-xl px-page-margin pt-gutter-lg pb-gutter-xl flex flex-col gap-gutter-sm shadow-sm">
+      <a href="../location/LocationSetup.html" class="w-full bg-light-primary text-light-on-primary py-gutter-md px-gutter-xl rounded-full font-label text-label-lg hover:bg-light-primary-container transition-colors flex items-center justify-center gap-gutter-xs">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">notifications</span>
+        <span>Allow Notifications</span>
+      </a>
+      <a href="../location/LocationSetup.html" class="w-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant py-gutter-md px-gutter-xl rounded-full font-label text-label-lg hover:bg-light-surface-container transition-colors text-center">
+        Maybe Later
+      </a>
+    </footer>
+  </div>
+
+
+</body></html>

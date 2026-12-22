@@ -31,7 +31,12 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
 .env*.local
+
+# legacy backup
+_legacy_capacitor/
+*.apk
 
 # typescript
 *.tsbuildinfo

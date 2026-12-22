@@ -1,56 +1,43 @@
-# Welcome to your Expo app 👋
+# SCRAPIO Mobile App (Android & iOS)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Tagline:** Factory se Recycler, Seedha.
 
-## Get started
+SCRAPIO is a **B2B industrial scrap marketplace and managed transportation service** connecting factories and manufacturing units with verified industrial buyers, recyclers, and processors.
 
-1. Install dependencies
+## Key Product Rules
+- **B2B Only**: No household or doorstep kabadi collection.
+- **Multi-category**: Supports ferrous, non-ferrous, plastics, industrial electrical/equipment, and recoverable industrial packaging (admin-managed categories).
+- **SCRAPIO-Managed Transportation**: SCRAPIO coordinates transport internally; no public tempo-driver marketplace.
+- **Native Android & iOS**: Built with React Native + Expo + TypeScript + Expo Router (not a WebView wrapper).
 
+## Local Setup
+
+1. Install dependencies:
    ```bash
    npm install
    ```
-
-2. Start the app
-
+2. Copy `.env.example` to `.env` and populate your Supabase project URL and anon key:
+   ```bash
+   cp .env.example .env
+   ```
+3. Verify code quality & tests:
+   ```bash
+   npm run typecheck
+   npm run lint
+   npm test
+   ```
+4. Start Expo dev server for Android / iOS:
    ```bash
    npx expo start
    ```
+   - Press `a` for Android Emulator (requires Android Studio / SDK) or scan the QR code in Expo Go.
+   - iOS native builds require macOS + Xcode or Expo EAS Build (free tier: 15 Android + 15 iOS builds/month).
 
-In the output, you'll find options to open the app in a
+## Documentation & Backend Handoff
+- [BACKEND_GUIDE.md](./BACKEND_GUIDE.md) — Complete Supabase schema (27 tables), RLS plan, status transition RPC matrix, staged contact privacy, and security checklist for the backend teammate.
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — Mobile & planned backend structure.
+- [SECURITY.md](./SECURITY.md) — Security model & safeguards.
+- [PROJECT_STATUS.md](./PROJECT_STATUS.md) — Current phase status, blockers, and next steps.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Localization
+Scaffolding for **English (`en`)**, **Hindi (`hi`)**, and **Gujarati (`gu`)** is located in `src/lib/i18n/locales/`. Tax, legal, and financial translations require professional human review before production launch.

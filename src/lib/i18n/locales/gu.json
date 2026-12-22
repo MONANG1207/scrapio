@@ -1,0 +1,78 @@
+{
+  "brand": {
+    "name": "SCRAPIO",
+    "tagline": "ફેક્ટરીથી રિસાયકલર, સીધું.",
+    "subtitle": "B2B ઔદ્યોગિક સ્ક્રેપ માર્કેટપ્લેસ અને SCRAPIO સંચાલિત પરિવહન સેવા."
+  },
+  "common": {
+    "login": "સાઇન ઇન કરો",
+    "register": "વ્યવસાય નોંધણી",
+    "logout": "સાઇન આઉટ",
+    "save": "સાચવો",
+    "cancel": "રદ કરો",
+    "submit": "સબમિટ કરો",
+    "back": "પાછા",
+    "loading": "લોડ થઈ રહ્યું છે...",
+    "empty": "હજી કોઈ માહિતી નથી",
+    "backendUnconfigured": "Supabase બેકએન્ડ ક્રેડેન્શિયલ્સ સેટ કરેલ નથી. લાઇવ ડેટા માટે .env માં EXPO_PUBLIC_SUPABASE_URL અને EXPO_PUBLIC_SUPABASE_ANON_KEY ઉમેરો.",
+    "devPreviewBanner": "ડેવ પ્રીવ્યુ મોડ — માત્ર સ્થાનિક નમૂનારૂપ B2B ડેટા બતાવવામાં આવે છે.",
+    "b2bOnlyNotice": "માત્ર B2B ઔદ્યોગિક વ્યવસાયો માટે. ઘરેલુ સ્ક્રેપ કલેક્શન ઉપલબ્ધ નથી.",
+    "managedTransportNotice": "કન્ફર્મ થયેલ સોદા માટે પરિવહનની વ્યવસ્થા SCRAPIO પોતે કરે છે.",
+    "language": "ભાષા"
+  },
+  "landing": {
+    "heroTitle": "વ્યવસ્થિત ઔદ્યોગિક સ્ક્રેપ વેપાર અને સંચાલિત પરિવહન",
+    "heroBody": "ફેક્ટરીઓ, ઉત્પાદન એકમો, ચકાસાયેલ ઔદ્યોગિક ખરીદદારો, રિસાયકલર્સ અને પ્રોસેસર્સ માટે બનાવેલ પ્લેટફોર્મ.",
+    "howItWorks": "SCRAPIO કેવી રીતે કામ કરે છે",
+    "aboutContact": "પરિચય અને સંપર્ક",
+    "termsPrivacy": "નિયમો અને ગોપનીયતા",
+    "devPreviewTitle": "રોલ વર્કસ્પેસ જુઓ (માત્ર ડેવ)",
+    "devPreviewSeller": "વેચાણકર્તા એપ જુઓ",
+    "devPreviewBuyer": "ખરીદદાર એપ જુઓ",
+    "devPreviewAdmin": "એડમિન / ઓપ્સ જુઓ"
+  },
+  "auth": {
+    "email": "કાર્ય ઈમેઈલ",
+    "password": "પાસવર્ડ",
+    "fullName": "પૂરું નામ",
+    "businessName": "ફેક્ટરી / વ્યવસાયનું નામ",
+    "selectRole": "ખાતાનો પ્રકાર",
+    "roleSeller": "વેચાણકર્તા (ફેક્ટરી / ઉત્પાદક)",
+    "roleBuyer": "ખરીદદાર (રિસાયકલર / પ્રોસેસર)",
+    "forgotPassword": "પાસવર્ડ ભૂલી ગયા?",
+    "resetPasswordTitle": "પાસવર્ડ રીસેટ કરો",
+    "sendResetLink": "રીસેટ ઈમેઈલ મોકલો",
+    "noAccount": "નવો ઔદ્યોગિક વ્યવસાય?",
+    "haveAccount": "પહેલાથી નોંધાયેલ?"
+  },
+  "seller": {
+    "dashboardTitle": "વેચાણકર્તા કાર્યક્ષેત્ર",
+    "createListing": "સ્ક્રેપ લિસ્ટિંગ બનાવો",
+    "myListings": "મારા લિસ્ટિંગ્સ",
+    "transactions": "વ્યવહારો અને ડિસ્પેચ",
+    "verificationGate": "ખરીદદારોને લિસ્ટિંગ દેખાય તે પહેલાં વ્યવસાય ચકાસણી મંજૂરી જરૂરી છે."
+  },
+  "buyer": {
+    "dashboardTitle": "ખરીદદાર કાર્યક્ષેત્ર",
+    "discover": "લોટ શોધો",
+    "requirements": "મારી જરૂરિયાતો",
+    "offers": "મારી ઓફર્સ",
+    "contactMaskedNotice": "સોદાની પુષ્ટિ ન થાય ત્યાં સુધી વેચાણકર્તાનો ફોન, ઈમેઈલ અને ચોક્કસ સરનામું છુપાયેલું રહે છે."
+  },
+  "admin": {
+    "dashboardTitle": "SCRAPIO એડમિન અને ઓપરેશન્સ",
+    "verifications": "વ્યવસાય ચકાસણી",
+    "listingReview": "લિસ્ટિંગ સમીક્ષા",
+    "transactions": "સોદા, ટેક્સ અને આવક",
+    "transport": "સંચાલિત પરિવહન કાર્યો"
+  },
+  "account": {
+    "businessProfile": "વ્યવસાય પ્રોફાઇલ",
+    "verification": "વ્યવસાય ચકાસણી",
+    "taxProfile": "ટેક્સ અને GST પ્રોફાઇલ",
+    "team": "ટીમ અને આમંત્રણો",
+    "notifications": "સૂચનાઓ",
+    "settings": "ખાતાની સેટિંગ્સ",
+    "deleteAccount": "ખાતું રદ કરવાની વિનંતી"
+  }
+}

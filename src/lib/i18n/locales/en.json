@@ -1,0 +1,78 @@
+{
+  "brand": {
+    "name": "SCRAPIO",
+    "tagline": "Factory se Recycler, Seedha.",
+    "subtitle": "B2B industrial scrap marketplace and SCRAPIO-managed transportation."
+  },
+  "common": {
+    "login": "Sign In",
+    "register": "Register Business",
+    "logout": "Sign Out",
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "back": "Back",
+    "loading": "Loading...",
+    "empty": "Nothing here yet",
+    "backendUnconfigured": "Supabase backend credentials are not configured yet. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY in .env to enable live persistence.",
+    "devPreviewBanner": "DEV PREVIEW MODE — Sample B2B data shown locally. Actions do not persist to production.",
+    "b2bOnlyNotice": "B2B industrial businesses only. No household or doorstep kabadi pickup.",
+    "managedTransportNotice": "SCRAPIO coordinates and manages transportation for confirmed deals.",
+    "language": "Language"
+  },
+  "landing": {
+    "heroTitle": "Organized Industrial Scrap Trade & Managed Transport",
+    "heroBody": "Built for factories, manufacturing units, verified industrial buyers, recyclers, and processors across multiple industrial scrap categories.",
+    "howItWorks": "How SCRAPIO Works",
+    "aboutContact": "About & Contact",
+    "termsPrivacy": "Terms & Privacy",
+    "devPreviewTitle": "Inspect Role Workspaces (Dev Only)",
+    "devPreviewSeller": "Preview Seller App",
+    "devPreviewBuyer": "Preview Buyer App",
+    "devPreviewAdmin": "Preview Admin / Ops"
+  },
+  "auth": {
+    "email": "Work Email",
+    "password": "Password",
+    "fullName": "Full Name",
+    "businessName": "Legal / Factory Name",
+    "selectRole": "Account Type",
+    "roleSeller": "Seller (Factory / Generator)",
+    "roleBuyer": "Buyer (Recycler / Processor)",
+    "forgotPassword": "Forgot Password?",
+    "resetPasswordTitle": "Reset Password",
+    "sendResetLink": "Send Reset Email",
+    "noAccount": "New industrial business?",
+    "haveAccount": "Already registered?"
+  },
+  "seller": {
+    "dashboardTitle": "Seller Workspace",
+    "createListing": "Create Scrap Listing",
+    "myListings": "My Listings",
+    "transactions": "Transactions & Dispatch",
+    "verificationGate": "Business verification approval is required before listings go live to buyers."
+  },
+  "buyer": {
+    "dashboardTitle": "Buyer Workspace",
+    "discover": "Discover Lots",
+    "requirements": "My Requirements",
+    "offers": "My Offers",
+    "contactMaskedNotice": "Direct seller phone, email, and exact facility address remain masked until transaction confirmation."
+  },
+  "admin": {
+    "dashboardTitle": "SCRAPIO Admin & Operations",
+    "verifications": "Business Verifications",
+    "listingReview": "Listing Moderation",
+    "transactions": "Deals, Tax & Earnings",
+    "transport": "Managed Transport Jobs"
+  },
+  "account": {
+    "businessProfile": "Business Profile",
+    "verification": "Business Verification",
+    "taxProfile": "Tax & GST Profile",
+    "team": "Team & Invitations",
+    "notifications": "Notifications",
+    "settings": "Account Settings",
+    "deleteAccount": "Request Account Deletion"
+  }
+}
