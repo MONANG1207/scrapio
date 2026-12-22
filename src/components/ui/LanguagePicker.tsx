@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Palette, Radius, Spacing } from '@/constants/theme';
+import { updateMyLocale } from '@/lib/api/scrapioApi';
 import { normalizeLocale, setAppLocale } from '@/lib/i18n';
+import { isSupabaseConfigured } from '@/lib/supabase/client';
 import type { SupportedLocale } from '@/types/domain';
 
 const LANGUAGES: { code: SupportedLocale; label: string }[] = [
@@ -29,6 +31,11 @@ export function LanguagePicker() {
               accessibilityState={{ selected: active }}
               onPress={() => {
                 void setAppLocale(lang.code);
+                if (isSupabaseConfigured()) {
+                  void updateMyLocale(lang.code).catch(() => {
+                    // Ignore when unauthenticated on public landing screen
+                  });
+                }
               }}
               style={[styles.chip, active && styles.chipActive]}>
               <Text style={[styles.chipText, active && styles.chipTextActive]}>

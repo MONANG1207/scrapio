@@ -1,20 +1,32 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { Button, Card, ErrorBanner, Input, Screen, StatusBadge } from '@/components/ui';
+import {
+  Button,
+  Card,
+  ErrorBanner,
+  Input,
+  Screen,
+  StatusBadge,
+  SuccessBanner,
+} from '@/components/ui';
 import { Palette } from '@/constants/theme';
+import { upsertBusinessTaxProfile } from '@/lib/api/scrapioApi';
 import { useAuth } from '@/lib/auth/AuthContext';
 
 export default function TaxProfileScreen() {
-  const { business, isConfigured } = useAuth();
+  const { business, isConfigured, refreshAuthContext } = useAuth();
 
   const [legalName, setLegalName] = useState(business?.legalName ?? '');
   const [gstin, setGstin] = useState(business?.gstin ?? '');
   const [billingAddress, setBillingAddress] = useState(business?.billingAddress ?? '');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setErrorMsg(null);
+    setSuccessMsg(null);
     if (!legalName.trim() || !billingAddress.trim()) {
       setErrorMsg('Legal business name and billing address are required.');
       return;
@@ -25,7 +37,26 @@ export default function TaxProfileScreen() {
       );
       return;
     }
-    setErrorMsg('Tax profile persistence will be enabled in Phase 2.');
+    if (!business?.id) {
+      setErrorMsg('Save your industrial business profile first.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await upsertBusinessTaxProfile({
+        businessId: business.id,
+        legalName,
+        billingAddress,
+        gstin,
+      });
+      await refreshAuthContext();
+      setSuccessMsg('Versioned tax profile saved and marked pending review.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to save tax profile.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -41,6 +72,7 @@ export default function TaxProfileScreen() {
 
       <Card title="Billing & Registration Details">
         {errorMsg && <ErrorBanner message={errorMsg} />}
+        {successMsg && <SuccessBanner message={successMsg} />}
         <Input
           label="Legal Business Name (For Tax Invoices)"
           value={legalName}
@@ -60,7 +92,7 @@ export default function TaxProfileScreen() {
           multiline
           numberOfLines={3}
         />
-        <Button label="Save Tax Profile" onPress={handleSave} />
+        <Button label="Save Tax Profile" loading={saving} onPress={handleSave} />
       </Card>
     </Screen>
   );

@@ -1,23 +1,55 @@
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, Screen, StatusBadge } from '@/components/ui';
 import { Palette, Spacing } from '@/constants/theme';
+import {
+  listApprovedListingsPublic,
+  listMyOffersBuyer,
+  listTransactionsOverview,
+} from '@/lib/api/scrapioApi';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { DEV_LISTINGS, DEV_OFFERS, DEV_TRANSACTIONS } from '@/lib/dev/sampleData';
 import { canSubmitMarketplaceActions } from '@/lib/permissions/guards';
 
 export default function BuyerDashboardScreen() {
   const { t } = useTranslation();
-  const { business, verificationStatus, isDevPreview } = useAuth();
+  const { business, verificationStatus, isDevPreview, isConfigured } = useAuth();
+  const businessId = business?.id;
 
-  const approvedListings = isDevPreview
-    ? DEV_LISTINGS.filter((l) => l.status === 'approved')
-    : [];
-  const offers = isDevPreview ? DEV_OFFERS : [];
-  const transactions = isDevPreview ? DEV_TRANSACTIONS : [];
+  const [liveLotsCount, setLiveLotsCount] = useState(0);
+  const [liveOffersCount, setLiveOffersCount] = useState(0);
+  const [liveTxnCount, setLiveTxnCount] = useState(0);
+
+  useEffect(() => {
+    if (isDevPreview || !isConfigured || !businessId) return;
+    let active = true;
+    Promise.all([
+      listApprovedListingsPublic(),
+      listMyOffersBuyer(),
+      listTransactionsOverview(),
+    ])
+      .then(([lots, offers, txns]) => {
+        if (!active) return;
+        setLiveLotsCount(lots.length);
+        setLiveOffersCount(offers.length);
+        setLiveTxnCount(txns.length);
+      })
+      .catch(() => {
+        // Keep 0 on transient fetch error
+      });
+    return () => {
+      active = false;
+    };
+  }, [businessId, isConfigured, isDevPreview]);
+
+  const lotsCount = isDevPreview
+    ? DEV_LISTINGS.filter((l) => l.status === 'approved').length
+    : liveLotsCount;
+  const offersCount = isDevPreview ? DEV_OFFERS.length : liveOffersCount;
+  const transactionsCount = isDevPreview ? DEV_TRANSACTIONS.length : liveTxnCount;
   const approved = canSubmitMarketplaceActions(verificationStatus);
 
   return (
@@ -50,15 +82,15 @@ export default function BuyerDashboardScreen() {
       <Card title="Buyer Activity">
         <View style={styles.statGrid}>
           <View style={styles.statBox}>
-            <Text style={styles.statValue}>{approvedListings.length}</Text>
+            <Text style={styles.statValue}>{lotsCount}</Text>
             <Text style={styles.statLabel}>Live Lots</Text>
           </View>
           <View style={styles.statBox}>
-            <Text style={styles.statValue}>{offers.length}</Text>
+            <Text style={styles.statValue}>{offersCount}</Text>
             <Text style={styles.statLabel}>My Offers</Text>
           </View>
           <View style={styles.statBox}>
-            <Text style={styles.statValue}>{transactions.length}</Text>
+            <Text style={styles.statValue}>{transactionsCount}</Text>
             <Text style={styles.statLabel}>Deliveries</Text>
           </View>
         </View>

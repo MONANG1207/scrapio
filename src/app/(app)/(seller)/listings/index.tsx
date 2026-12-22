@@ -1,20 +1,48 @@
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Button, Card, EmptyState, Screen, StatusBadge } from '@/components/ui';
+import { Button, Card, EmptyState, ErrorBanner, Screen, StatusBadge } from '@/components/ui';
 import { Palette, Radius, Spacing } from '@/constants/theme';
+import { listSellerListings } from '@/lib/api/scrapioApi';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { DEV_LISTINGS } from '@/lib/dev/sampleData';
-import type { ListingStatus } from '@/types/domain';
+import type { ListingStatus, ScrapListing } from '@/types/domain';
 
-const FILTERS: ('all' | ListingStatus)[] = ['all', 'approved', 'under_review', 'draft'];
+const FILTERS: ('all' | ListingStatus)[] = [
+  'all',
+  'approved',
+  'under_review',
+  'submitted',
+  'changes_requested',
+  'draft',
+];
 
 export default function SellerListingsScreen() {
-  const { isDevPreview } = useAuth();
+  const { business, isDevPreview, isConfigured } = useAuth();
+  const businessId = business?.id;
   const [filter, setFilter] = useState<'all' | ListingStatus>('all');
+  const [liveListings, setLiveListings] = useState<ScrapListing[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const source = isDevPreview ? DEV_LISTINGS : [];
+  useEffect(() => {
+    if (isDevPreview || !isConfigured || !businessId) return;
+    let active = true;
+    listSellerListings(businessId)
+      .then((items) => {
+        if (active) setLiveListings(items);
+      })
+      .catch((err) => {
+        if (active) {
+          setLoadError(err instanceof Error ? err.message : 'Unable to load listings.');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [businessId, isConfigured, isDevPreview]);
+
+  const source = isDevPreview ? DEV_LISTINGS : liveListings;
   const filtered =
     filter === 'all' ? source : source.filter((item) => item.status === filter);
 
@@ -24,6 +52,8 @@ export default function SellerListingsScreen() {
         label="Create Scrap Listing"
         onPress={() => router.push('/(app)/(seller)/listings/create')}
       />
+
+      {loadError && <ErrorBanner message={loadError} />}
 
       <View style={styles.filterRow}>
         {FILTERS.map((f) => {
@@ -58,8 +88,8 @@ export default function SellerListingsScreen() {
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.meta}>{item.categoryName}</Text>
             <Text style={styles.qty}>
-              Remaining: {item.remainingQuantity} / {item.originalQuantity} {item.unit} (Reserved:{' '}
-              {item.reservedQuantity} {item.unit})
+              Remaining: {item.remainingQuantity} / {item.originalQuantity} {item.unit} (Committed:{' '}
+              {item.committedQuantity} {item.unit})
             </Text>
             <Button
               label="View Details & Offers"

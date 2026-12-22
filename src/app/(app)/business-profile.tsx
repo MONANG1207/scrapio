@@ -1,28 +1,54 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Button, Card, ErrorBanner, Input, Screen, StatusBadge } from '@/components/ui';
-import { Palette, Spacing } from '@/constants/theme';
+import {
+  Button,
+  Card,
+  ErrorBanner,
+  Input,
+  Screen,
+  StatusBadge,
+  SuccessBanner,
+} from '@/components/ui';
+import { Palette, Radius, Spacing } from '@/constants/theme';
+import { upsertBusinessProfile } from '@/lib/api/scrapioApi';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { businessProfileSchema } from '@/lib/validation/schemas';
+import type { BusinessProfile } from '@/types/domain';
+
+const BUSINESS_TYPES: { value: BusinessProfile['businessType']; label: string }[] = [
+  { value: 'factory', label: 'Factory' },
+  { value: 'manufacturer', label: 'Manufacturer' },
+  { value: 'recycler', label: 'Recycler' },
+  { value: 'processor', label: 'Processor' },
+  { value: 'industrial_buyer', label: 'Industrial Buyer' },
+];
 
 export default function BusinessProfileScreen() {
-  const { business, verificationStatus, isConfigured } = useAuth();
+  const { business, verificationStatus, isConfigured, refreshAuthContext } = useAuth();
 
   const [displayName, setDisplayName] = useState(business?.displayName ?? '');
   const [legalName, setLegalName] = useState(business?.legalName ?? '');
+  const [businessType, setBusinessType] = useState<BusinessProfile['businessType']>(
+    business?.businessType ?? 'factory'
+  );
   const [city, setCity] = useState(business?.city ?? '');
   const [stateName, setStateName] = useState(business?.state ?? '');
+  const [exactAddress, setExactAddress] = useState(business?.billingAddress ?? '');
+  const [contactPhone, setContactPhone] = useState('');
   const [gstin, setGstin] = useState(business?.gstin ?? '');
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setSaveError(null);
+    setSaveSuccess(null);
     const parsed = businessProfileSchema.safeParse({
       displayName,
       legalName,
-      businessType: business?.businessType ?? 'factory',
+      businessType,
       city,
       state: stateName,
       gstin,
@@ -41,11 +67,30 @@ export default function BusinessProfileScreen() {
     setErrors({});
     if (!isConfigured) {
       setSaveError(
-        'Cannot persist business profile yet: Supabase backend is not connected (Phase 2).'
+        'Cannot persist business profile yet: Supabase backend is not connected (.env missing).'
       );
       return;
     }
-    setSaveError('Business profile RPC will be connected in Phase 2/3.');
+
+    setSaving(true);
+    try {
+      await upsertBusinessProfile({
+        displayName: parsed.data.displayName,
+        legalName: parsed.data.legalName,
+        businessType: parsed.data.businessType,
+        city: parsed.data.city,
+        state: parsed.data.state,
+        exactAddress,
+        primaryContactPhone: contactPhone,
+        gstin: parsed.data.gstin,
+      });
+      await refreshAuthContext();
+      setSaveSuccess('Business profile saved to Supabase.');
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Failed to save business profile.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -63,6 +108,25 @@ export default function BusinessProfileScreen() {
 
       <Card title="Industrial Business Profile">
         {saveError && <ErrorBanner message={saveError} />}
+        {saveSuccess && <SuccessBanner message={saveSuccess} />}
+
+        <View style={styles.typeGroup}>
+          <Text style={styles.label}>Industrial Entity Type</Text>
+          <View style={styles.chipRow}>
+            {BUSINESS_TYPES.map((bt) => {
+              const active = businessType === bt.value;
+              return (
+                <Pressable
+                  key={bt.value}
+                  onPress={() => setBusinessType(bt.value)}
+                  style={[styles.chip, active && styles.chipActive]}>
+                  <Text style={[styles.chipText, active && styles.chipTextActive]}>{bt.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
         <Input
           label="Business Display Name"
           value={displayName}
@@ -83,6 +147,20 @@ export default function BusinessProfileScreen() {
           error={errors.state}
         />
         <Input
+          label="Facility / Yard Address (Masked Pre-Confirmation)"
+          value={exactAddress}
+          onChangeText={setExactAddress}
+          multiline
+          numberOfLines={2}
+        />
+        <Input
+          label="Authorized Operations Phone (Masked Pre-Confirmation)"
+          value={contactPhone}
+          onChangeText={setContactPhone}
+          keyboardType="phone-pad"
+          placeholder="+91 98XXXXXXXX"
+        />
+        <Input
           label="GSTIN (Optional until tax review)"
           value={gstin}
           onChangeText={(v) => setGstin(v.toUpperCase())}
@@ -90,7 +168,7 @@ export default function BusinessProfileScreen() {
           maxLength={15}
           error={errors.gstin}
         />
-        <Button label="Save Business Profile" onPress={handleSave} />
+        <Button label="Save Business Profile" loading={saving} onPress={handleSave} />
       </Card>
     </Screen>
   );
@@ -98,6 +176,19 @@ export default function BusinessProfileScreen() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  typeGroup: { gap: Spacing.xs },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
+  chip: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 6,
+    borderRadius: Radius.full,
+    borderWidth: 1,
+    borderColor: Palette.steel300,
+    backgroundColor: Palette.card,
+  },
+  chipActive: { backgroundColor: Palette.brandPrimary, borderColor: Palette.brandPrimary },
+  chipText: { fontSize: 12, fontWeight: '600', color: Palette.steel700 },
+  chipTextActive: { color: '#FFFFFF' },
   label: { fontSize: 13, fontWeight: '600', color: Palette.steel700 },
   helper: { fontSize: 12, lineHeight: 18, color: Palette.steel500 },
 });

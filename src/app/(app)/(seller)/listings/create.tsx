@@ -1,29 +1,67 @@
 import * as ImagePicker from 'expo-image-picker';
-import React, { useState } from 'react';
+import { router } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Button, Card, ErrorBanner, Input, Screen } from '@/components/ui';
+import { Button, Card, ErrorBanner, Input, Screen, SuccessBanner } from '@/components/ui';
 import { Palette, Radius, Spacing } from '@/constants/theme';
+import { createScrapListing, listActiveCategories } from '@/lib/api/scrapioApi';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { DEV_CATEGORIES } from '@/lib/dev/sampleData';
 import { createListingSchema } from '@/lib/validation/schemas';
+import type { ScrapCategory } from '@/types/domain';
 
 const UNITS: ('MT' | 'kg' | 'lot')[] = ['MT', 'kg', 'lot'];
 
-export default function CreateListingScreen() {
-  const { isConfigured } = useAuth();
+interface PickedPhoto {
+  uri: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  fileName: string;
+}
 
-  const [categoryId, setCategoryId] = useState(DEV_CATEGORIES[0]?.id ?? '');
+export default function CreateListingScreen() {
+  const { business, isConfigured, isDevPreview } = useAuth();
+  const [liveCategories, setLiveCategories] = useState<ScrapCategory[]>([]);
+
+  const categories = isDevPreview ? DEV_CATEGORIES : liveCategories;
+
+  const [selectedCategoryId, setSelectedCategoryId] = useState(
+    isDevPreview ? (DEV_CATEGORIES[0]?.id ?? '') : ''
+  );
   const [title, setTitle] = useState('');
   const [gradeOrCondition, setGradeOrCondition] = useState('');
   const [quantity, setQuantity] = useState('');
   const [unit, setUnit] = useState<'MT' | 'kg' | 'lot'>('MT');
-  const [broadLocation, setBroadLocation] = useState('');
+  const [broadLocation, setBroadLocation] = useState(business?.regionLabel ?? '');
   const [availabilityWindow, setAvailabilityWindow] = useState('');
   const [description, setDescription] = useState('');
-  const [photoUris, setPhotoUris] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isDevPreview || !isConfigured) return;
+    let active = true;
+    listActiveCategories()
+      .then((cats) => {
+        if (!active) return;
+        setLiveCategories(cats);
+        setSelectedCategoryId((prev) => prev || (cats[0]?.id ?? ''));
+      })
+      .catch((err) => {
+        if (active) {
+          setSubmitError(err instanceof Error ? err.message : 'Unable to load scrap categories.');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isConfigured, isDevPreview]);
+
+  const activeCategoryId = selectedCategoryId || categories[0]?.id || '';
 
   const pickPhoto = async () => {
     setSubmitError(null);
@@ -39,17 +77,21 @@ export default function CreateListingScreen() {
       selectionLimit: 5,
     });
     if (!result.canceled && result.assets.length > 0) {
-      setPhotoUris((prev) => [
-        ...prev,
-        ...result.assets.map((a) => a.uri).slice(0, 5 - prev.length),
-      ]);
+      const mapped: PickedPhoto[] = result.assets.map((a, idx) => ({
+        uri: a.uri,
+        mimeType: a.mimeType === 'image/png' ? 'image/png' : 'image/jpeg',
+        fileSizeBytes: a.fileSize ?? 512000,
+        fileName: a.fileName ?? `scrap_${Date.now()}_${idx}.jpg`,
+      }));
+      setPhotos((prev) => [...prev, ...mapped].slice(0, 5));
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async (submitImmediately: boolean) => {
     setSubmitError(null);
+    setSubmitSuccess(null);
     const parsed = createListingSchema.safeParse({
-      categoryId,
+      categoryId: activeCategoryId,
       title,
       gradeOrCondition,
       quantity,
@@ -76,11 +118,41 @@ export default function CreateListingScreen() {
     setErrors({});
     if (!isConfigured) {
       setSubmitError(
-        'Listing validated, but cannot be saved yet because Supabase backend is not connected (Phase 2/4).'
+        'Listing validated, but cannot be saved yet because Supabase backend is not connected.'
       );
       return;
     }
-    setSubmitError('Listing creation RPC will be wired in Phase 2/4.');
+    if (!business?.id) {
+      setSubmitError('Complete your business profile before creating a listing.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const created = await createScrapListing({
+        businessId: business.id,
+        categoryId: parsed.data.categoryId,
+        title: parsed.data.title,
+        description: parsed.data.description,
+        gradeOrCondition: parsed.data.gradeOrCondition,
+        quantity: parsed.data.quantity,
+        unit: parsed.data.unit,
+        broadLocation: parsed.data.broadLocation,
+        availabilityWindow: parsed.data.availabilityWindow,
+        photos,
+        submitImmediately,
+      });
+      setSubmitSuccess(
+        submitImmediately
+          ? 'Listing submitted for SCRAPIO admin moderation.'
+          : 'Draft listing saved.'
+      );
+      router.replace(`/(app)/(seller)/listings/${created.id}`);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Failed to create scrap listing.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -89,16 +161,17 @@ export default function CreateListingScreen() {
         title="New Industrial Scrap Listing"
         subtitle="Listings undergo SCRAPIO admin review before becoming visible to approved buyers.">
         {submitError && <ErrorBanner message={submitError} />}
+        {submitSuccess && <SuccessBanner message={submitSuccess} />}
 
         <View style={styles.fieldGroup}>
           <Text style={styles.label}>Material Category (Admin-Managed)</Text>
           <View style={styles.chipRow}>
-            {DEV_CATEGORIES.map((cat) => {
-              const active = categoryId === cat.id;
+            {categories.map((cat) => {
+              const active = activeCategoryId === cat.id;
               return (
                 <Pressable
                   key={cat.id}
-                  onPress={() => setCategoryId(cat.id)}
+                  onPress={() => setSelectedCategoryId(cat.id)}
                   style={[styles.chip, active && styles.chipActive]}>
                   <Text style={[styles.chipText, active && styles.chipTextActive]}>
                     {cat.code}
@@ -175,13 +248,25 @@ export default function CreateListingScreen() {
 
         <View style={styles.fieldGroup}>
           <Button
-            label={`Attach Material Photos (${photoUris.length}/5)`}
+            label={`Attach Material Photos (${photos.length}/5)`}
             variant="outline"
             onPress={pickPhoto}
           />
         </View>
 
-        <Button label="Submit Listing for Review" onPress={handleSubmit} />
+        <View style={styles.actionStack}>
+          <Button
+            label="Submit Listing for Review"
+            loading={submitting}
+            onPress={() => void handleSubmit(true)}
+          />
+          <Button
+            label="Save as Draft"
+            variant="outline"
+            loading={submitting}
+            onPress={() => void handleSubmit(false)}
+          />
+        </View>
       </Card>
     </Screen>
   );
@@ -203,4 +288,5 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 12, fontWeight: '700', color: Palette.steel700 },
   chipTextActive: { color: '#FFFFFF' },
   err: { fontSize: 12, color: Palette.danger },
+  actionStack: { gap: Spacing.sm },
 });

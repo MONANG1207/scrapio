@@ -1,17 +1,45 @@
-import { useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-import { Button, Card, EmptyState, ErrorBanner, Input, Screen, StatusBadge } from '@/components/ui';
+import {
+  Button,
+  Card,
+  EmptyState,
+  ErrorBanner,
+  Input,
+  Screen,
+  StatusBadge,
+  SuccessBanner,
+} from '@/components/ui';
 import { Palette } from '@/constants/theme';
+import { listApprovedListingsPublic, submitPrivateOffer } from '@/lib/api/scrapioApi';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { DEV_LISTINGS } from '@/lib/dev/sampleData';
 import { submitOfferSchema } from '@/lib/validation/schemas';
+import type { ScrapListing } from '@/types/domain';
 
 export default function BuyerListingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { isDevPreview, isConfigured } = useAuth();
-  const listing = isDevPreview ? DEV_LISTINGS.find((l) => l.id === id) : undefined;
+  const [liveListing, setLiveListing] = useState<ScrapListing | undefined>();
+
+  useEffect(() => {
+    if (isDevPreview || !isConfigured || !id) return;
+    let active = true;
+    listApprovedListingsPublic()
+      .then((lots) => {
+        if (active) setLiveListing(lots.find((l) => l.id === id));
+      })
+      .catch(() => {
+        // Handled by empty view
+      });
+    return () => {
+      active = false;
+    };
+  }, [id, isConfigured, isDevPreview]);
+
+  const listing = isDevPreview ? DEV_LISTINGS.find((l) => l.id === id) : liveListing;
 
   const [offeredQuantity, setOfferedQuantity] = useState('');
   const [offeredPricePerUnit, setOfferedPricePerUnit] = useState('');
@@ -20,20 +48,23 @@ export default function BuyerListingDetailScreen() {
   const [terms, setTerms] = useState('');
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   if (!listing) {
     return (
       <Screen>
         <EmptyState
           title="Listing unavailable"
-          description="Connect Supabase in Phase 2 to view live approved industrial lots."
+          description="Connect Supabase or select an approved industrial lot to inspect details."
         />
       </Screen>
     );
   }
 
-  const handleSubmitOffer = () => {
+  const handleSubmitOffer = async () => {
     setSubmitError(null);
+    setSubmitSuccess(null);
     const parsed = submitOfferSchema.safeParse({
       offeredQuantity,
       offeredPricePerUnit,
@@ -63,8 +94,27 @@ export default function BuyerListingDetailScreen() {
     setErrors({});
     if (!isConfigured) {
       setSubmitError(
-        'Offer validated locally (including partial-quantity check), but requires Supabase RPC (Phase 2/5) to persist.'
+        'Offer validated locally (including partial-quantity check), but requires connected Supabase RPC to persist.'
       );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await submitPrivateOffer({
+        listingId: listing.id,
+        offeredQuantity: parsed.data.offeredQuantity,
+        offeredPricePerUnit: parsed.data.offeredPricePerUnit,
+        priceBasis: parsed.data.priceBasis,
+        validityHours: parsed.data.validityHours,
+        terms: parsed.data.terms,
+      });
+      setSubmitSuccess('Private offer submitted with server-enforced expiry.');
+      router.replace('/(app)/(buyer)/offers');
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Offer submission failed.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -85,6 +135,7 @@ export default function BuyerListingDetailScreen() {
         title="Submit Private Offer"
         subtitle="Offers create an immutable negotiation trail with server-enforced expiry.">
         {submitError && <ErrorBanner message={submitError} />}
+        {submitSuccess && <SuccessBanner message={submitSuccess} />}
         <Input
           label={`Offered Quantity (${listing.unit})`}
           value={offeredQuantity}
@@ -121,7 +172,7 @@ export default function BuyerListingDetailScreen() {
           numberOfLines={3}
           error={errors.terms}
         />
-        <Button label="Submit Offer" onPress={handleSubmitOffer} />
+        <Button label="Submit Offer" loading={submitting} onPress={() => void handleSubmitOffer()} />
       </Card>
     </Screen>
   );

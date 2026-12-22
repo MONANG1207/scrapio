@@ -1,21 +1,43 @@
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, Screen, StatusBadge } from '@/components/ui';
 import { Palette, Spacing } from '@/constants/theme';
+import { listSellerListings, listTransactionsOverview } from '@/lib/api/scrapioApi';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { DEV_LISTINGS, DEV_OFFERS, DEV_TRANSACTIONS } from '@/lib/dev/sampleData';
 import { canSubmitMarketplaceActions } from '@/lib/permissions/guards';
 
 export default function SellerDashboardScreen() {
   const { t } = useTranslation();
-  const { business, verificationStatus, isDevPreview } = useAuth();
+  const { business, verificationStatus, isDevPreview, isConfigured } = useAuth();
+  const businessId = business?.id;
 
-  const listings = isDevPreview ? DEV_LISTINGS : [];
-  const incomingOffers = isDevPreview ? DEV_OFFERS : [];
-  const transactions = isDevPreview ? DEV_TRANSACTIONS : [];
+  const [liveListingCount, setLiveListingCount] = useState(0);
+  const [liveTxnCount, setLiveTxnCount] = useState(0);
+
+  useEffect(() => {
+    if (isDevPreview || !isConfigured || !businessId) return;
+    let active = true;
+    Promise.all([listSellerListings(businessId), listTransactionsOverview()])
+      .then(([listingsRes, txnsRes]) => {
+        if (!active) return;
+        setLiveListingCount(listingsRes.length);
+        setLiveTxnCount(txnsRes.length);
+      })
+      .catch(() => {
+        // Keep 0 on transient fetch error
+      });
+    return () => {
+      active = false;
+    };
+  }, [businessId, isConfigured, isDevPreview]);
+
+  const listingsCount = isDevPreview ? DEV_LISTINGS.length : liveListingCount;
+  const incomingOffersCount = isDevPreview ? DEV_OFFERS.length : 0;
+  const transactionsCount = isDevPreview ? DEV_TRANSACTIONS.length : liveTxnCount;
   const approved = canSubmitMarketplaceActions(verificationStatus);
 
   return (
@@ -46,15 +68,15 @@ export default function SellerDashboardScreen() {
       <Card title="Operational Summary">
         <View style={styles.statGrid}>
           <View style={styles.statBox}>
-            <Text style={styles.statValue}>{listings.length}</Text>
+            <Text style={styles.statValue}>{listingsCount}</Text>
             <Text style={styles.statLabel}>Listings</Text>
           </View>
           <View style={styles.statBox}>
-            <Text style={styles.statValue}>{incomingOffers.length}</Text>
+            <Text style={styles.statValue}>{incomingOffersCount}</Text>
             <Text style={styles.statLabel}>Open Offers</Text>
           </View>
           <View style={styles.statBox}>
-            <Text style={styles.statValue}>{transactions.length}</Text>
+            <Text style={styles.statValue}>{transactionsCount}</Text>
             <Text style={styles.statLabel}>Active Deals</Text>
           </View>
         </View>

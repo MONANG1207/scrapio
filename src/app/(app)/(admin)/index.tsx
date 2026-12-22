@@ -1,21 +1,43 @@
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, Screen } from '@/components/ui';
 import { Palette, Spacing } from '@/constants/theme';
+import { listAdminModerationListings, listTransactionsOverview } from '@/lib/api/scrapioApi';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { DEV_LISTINGS, DEV_TRANSACTIONS } from '@/lib/dev/sampleData';
 
 export default function AdminDashboardScreen() {
   const { t } = useTranslation();
-  const { isDevPreview } = useAuth();
+  const { isDevPreview, isConfigured } = useAuth();
+  const [livePendingListings, setLivePendingListings] = useState(0);
+  const [liveActiveDeals, setLiveActiveDeals] = useState(0);
+
+  useEffect(() => {
+    if (isDevPreview || !isConfigured) return;
+    let active = true;
+    Promise.all([listAdminModerationListings(), listTransactionsOverview()])
+      .then(([listings, txns]) => {
+        if (!active) return;
+        setLivePendingListings(
+          listings.filter((l) => l.status === 'submitted' || l.status === 'under_review').length
+        );
+        setLiveActiveDeals(txns.length);
+      })
+      .catch(() => {
+        // Keep 0 on transient fetch error
+      });
+    return () => {
+      active = false;
+    };
+  }, [isConfigured, isDevPreview]);
 
   const pendingListings = isDevPreview
     ? DEV_LISTINGS.filter((l) => l.status === 'under_review' || l.status === 'submitted').length
-    : 0;
-  const activeDeals = isDevPreview ? DEV_TRANSACTIONS.length : 0;
+    : livePendingListings;
+  const activeDeals = isDevPreview ? DEV_TRANSACTIONS.length : liveActiveDeals;
 
   return (
     <Screen>

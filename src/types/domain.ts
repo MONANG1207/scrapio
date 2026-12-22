@@ -139,8 +139,13 @@ export interface TransactionRecord {
   agreedRatePerUnit: number;
   currency: 'INR';
   status: TransactionStatus;
+  transportJobId?: string | null;
   transportStatus?: TransportStatus;
   plannedPickupWindow?: string;
+  pickupLat?: number | null;
+  pickupLng?: number | null;
+  deliveryLat?: number | null;
+  deliveryLng?: number | null;
   hsnCode?: string;
   taxTreatmentState: 'pending_review' | 'configured';
   invoiceNumber?: string;

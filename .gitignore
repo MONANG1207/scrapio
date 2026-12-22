@@ -37,6 +37,7 @@ yarn-error.*
 # legacy backup
 _legacy_capacitor/
 *.apk
+*.zip
 
 # typescript
 *.tsbuildinfo

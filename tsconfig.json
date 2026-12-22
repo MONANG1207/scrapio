@@ -19,6 +19,7 @@
   ],
   "exclude": [
     "node_modules",
-    "_legacy_capacitor"
+    "_legacy_capacitor",
+    "supabase/functions"
   ]
 }

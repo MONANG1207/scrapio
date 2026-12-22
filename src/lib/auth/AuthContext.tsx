@@ -1,7 +1,9 @@
 import type { Session, User } from '@supabase/supabase-js';
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
+import { fetchMyAuthContext } from '@/lib/api/scrapioApi';
 import { DEV_BUSINESSES } from '@/lib/dev/sampleData';
+import { setAppLocale } from '@/lib/i18n';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import type { BusinessProfile, BusinessVerificationStatus, UserRole } from '@/types/domain';
 
@@ -14,6 +16,7 @@ interface AuthState {
   role: UserRole | null;
   business: BusinessProfile | null;
   verificationStatus: BusinessVerificationStatus;
+  refreshAuthContext: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signUp: (params: {
     email: string;
@@ -38,6 +41,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [business, setBusiness] = useState<BusinessProfile | null>(null);
   const [isDevPreview, setIsDevPreview] = useState(false);
 
+  const loadServerContext = useCallback(async () => {
+    if (!isSupabaseConfigured()) return;
+    try {
+      const ctx = await fetchMyAuthContext();
+      if (ctx.authenticated) {
+        setRole(ctx.role);
+        setBusiness(ctx.business);
+        if (ctx.preferredLocale) {
+          void setAppLocale(ctx.preferredLocale);
+        }
+      } else {
+        setRole(null);
+        setBusiness(null);
+      }
+    } catch {
+      // Keep existing state on transient network error
+    }
+  }, []);
+
   useEffect(() => {
     const client = getSupabaseClient();
     if (!client) {
@@ -48,11 +70,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     client.auth
       .getSession()
-      .then(({ data }) => {
+      .then(async ({ data }) => {
         if (!mounted) return;
         setSession(data.session ?? null);
-        // Server-enforced profile/role lookup will be wired in Phase 2/3 migrations.
-        setIsLoading(false);
+        if (data.session) {
+          await loadServerContext();
+        }
+        if (mounted) setIsLoading(false);
       })
       .catch(() => {
         if (mounted) setIsLoading(false);
@@ -63,6 +87,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!nextSession) {
         setRole(null);
         setBusiness(null);
+      } else {
+        void loadServerContext();
       }
     });
 
@@ -70,7 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       mounted = false;
       listener.subscription.unsubscribe();
     };
-  }, []);
+  }, [loadServerContext]);
 
   const value = useMemo<AuthState>(
     () => ({
@@ -82,6 +108,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       role,
       business,
       verificationStatus: business?.verificationStatus ?? 'not_submitted',
+      refreshAuthContext: loadServerContext,
       signIn: async (email, password) => {
         const client = getSupabaseClient();
         if (!client) {
@@ -94,6 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (error) {
           return { error: error.message };
         }
+        await loadServerContext();
         return { error: null };
       },
       signUp: async ({ email, password, fullName, businessName, role: requestedRole }) => {
@@ -121,7 +149,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return {
           error: null,
           message:
-            'Registration submitted. Please verify your email address before signing in.',
+            'Registration submitted. Check your inbox if email confirmation is enabled, then sign in.',
         };
       },
       sendPasswordReset: async (email) => {
@@ -162,7 +190,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setBusiness(null);
       },
     }),
-    [business, configured, isDevPreview, isLoading, role, session]
+    [business, configured, isDevPreview, isLoading, loadServerContext, role, session]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

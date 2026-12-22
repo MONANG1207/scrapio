@@ -1,20 +1,49 @@
 import { router } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Button, Card, EmptyState, Input, Screen, StatusBadge } from '@/components/ui';
+import { Button, Card, EmptyState, ErrorBanner, Input, Screen, StatusBadge } from '@/components/ui';
 import { Palette, Radius, Spacing } from '@/constants/theme';
+import { listActiveCategories, listApprovedListingsPublic } from '@/lib/api/scrapioApi';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { DEV_CATEGORIES, DEV_LISTINGS } from '@/lib/dev/sampleData';
+import type { ScrapCategory, ScrapListing } from '@/types/domain';
 
 export default function BuyerDiscoverScreen() {
-  const { isDevPreview } = useAuth();
+  const { isDevPreview, isConfigured } = useAuth();
   const [query, setQuery] = useState('');
   const [selectedCat, setSelectedCat] = useState<string>('all');
+  const [liveListings, setLiveListings] = useState<ScrapListing[]>([]);
+  const [liveCategories, setLiveCategories] = useState<ScrapCategory[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isDevPreview || !isConfigured) return;
+    let active = true;
+    Promise.all([listApprovedListingsPublic(), listActiveCategories()])
+      .then(([lots, cats]) => {
+        if (!active) return;
+        setLiveListings(lots);
+        setLiveCategories(cats);
+      })
+      .catch((err) => {
+        if (active) {
+          setLoadError(err instanceof Error ? err.message : 'Unable to load approved lots.');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isConfigured, isDevPreview]);
+
+  const categories = isDevPreview ? DEV_CATEGORIES : liveCategories;
 
   const source = useMemo(
-    () => (isDevPreview ? DEV_LISTINGS.filter((l) => l.status === 'approved') : []),
-    [isDevPreview]
+    () =>
+      isDevPreview
+        ? DEV_LISTINGS.filter((l) => l.status === 'approved')
+        : liveListings,
+    [isDevPreview, liveListings]
   );
 
   const filtered = useMemo(() => {
@@ -34,6 +63,8 @@ export default function BuyerDiscoverScreen() {
 
   return (
     <Screen>
+      {loadError && <ErrorBanner message={loadError} />}
+
       <Input
         label="Search Industrial Lots"
         value={query}
@@ -49,7 +80,7 @@ export default function BuyerDiscoverScreen() {
             ALL
           </Text>
         </Pressable>
-        {DEV_CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const active = selectedCat === cat.id;
           return (
             <Pressable
